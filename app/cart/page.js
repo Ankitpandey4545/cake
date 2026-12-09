@@ -1,0 +1,13 @@
+"use client";
+import { useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { Minus, Plus, Trash2, ShoppingBag } from "lucide-react";
+import { useShop } from "@/context/ShopContext";
+
+export default function CartPage() {
+  const {cart,updateQuantity,removeFromCart}=useShop(); const [coupon,setCoupon]=useState(""); const [applied,setApplied]=useState(false);
+  const subtotal=cart.reduce((s,x)=>s+x.price*x.quantity,0); const discount=applied?Math.round(subtotal*.10):0; const delivery=subtotal>=799||subtotal===0?0:79; const total=subtotal-discount+delivery;
+  if(!cart.length)return <div className="empty-page"><ShoppingBag/><h1>Your cart feels a little empty</h1><p>Add a cake and make someone's day sweeter.</p><Link className="btn-primary" href="/cakes">Explore Cakes</Link></div>;
+  return <div className="cart-page"><div className="container"><div className="page-heading"><span>Your bag</span><h1>Shopping Cart</h1></div><div className="cart-layout"><div className="cart-items">{cart.map(item=><article className="cart-item" key={item.key}><div className="cart-image"><Image src={item.image} alt={item.name} fill sizes="150px" /></div><div className="cart-details"><h3>{item.name}</h3><p>{item.flavour} • {item.weight} • {item.eggless?"Eggless":"With Egg"}</p>{item.message&&<small>Message: {item.message}</small>}<div className="cart-bottom"><div className="quantity"><button onClick={()=>updateQuantity(item.key,item.quantity-1)}><Minus/></button><b>{item.quantity}</b><button onClick={()=>updateQuantity(item.key,item.quantity+1)}><Plus/></button></div><strong>₹{item.price*item.quantity}</strong></div></div><button className="remove" onClick={()=>removeFromCart(item.key)} aria-label="Remove item"><Trash2/></button></article>)}</div><aside className="summary"><h2>Order Summary</h2><div className="coupon"><input value={coupon} onChange={e=>setCoupon(e.target.value)} placeholder="Coupon code"/><button onClick={()=>setApplied(coupon.trim().toUpperCase()==="SWEET10")}>Apply</button></div>{coupon&&<small className={applied?"coupon-ok":"coupon-error"}>{applied?"SWEET10 applied — 10% off":"Try SWEET10 for 10% off"}</small>}<div className="summary-row"><span>Subtotal</span><strong>₹{subtotal}</strong></div><div className="summary-row"><span>Discount</span><strong>- ₹{discount}</strong></div><div className="summary-row"><span>Delivery</span><strong>{delivery?`₹${delivery}`:"FREE"}</strong></div><div className="summary-total"><span>Grand Total</span><strong>₹{total}</strong></div><Link className="btn-primary checkout-btn" href="/checkout">Proceed to Checkout</Link></aside></div></div></div>;
+}

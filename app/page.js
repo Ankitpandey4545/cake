@@ -1,69 +1,283 @@
+"use client";
+
+import Link from "next/link";
 import Image from "next/image";
+import { ArrowRight, ShieldCheck, Sparkles, Truck, Leaf, Gift, Clock } from "lucide-react";
+import { categories, products, offers } from "@/data/products";
+import ProductCard from "@/components/ProductCard";
+import { useEffect, useState } from "react";
 
 export default function Home() {
+  const [email, setEmail] = useState("");
+  const [heroIndex, setHeroIndex] = useState(0);
+  const heroImages = [
+    "/cakes/cake-01.jpg",
+    "/cakes/cake-02.jpg",
+    "/cakes/cake-03.jpg",
+    "/cakes/cake-04.jpg",
+    "/cakes/cake-05.jpg",
+    "/cakes/cake-06.jpg",
+  ];
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setHeroIndex((current) => (current + 1) % heroImages.length);
+    }, 4500);
+
+    return () => clearInterval(timer);
+  }, [heroImages.length]);
+
+  const handleNewsletterSubmit = (e) => {
+    e.preventDefault();
+    // Handle newsletter subscription logic here
+    console.log("Subscribed with email:", email);
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
+    <>
+      <section className="hero">
         <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
+          key={heroImages[heroIndex]}
+          src={heroImages[heroIndex]}
+          alt="Celebration cake"
+          fill
           priority
+          sizes="100vw"
+          className="hero-slide"
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.js
-            </code>{" "}
-            file.
+        <div className="hero-shade" />
+        <div className="container hero-content">
+          <span className="eyebrow">Fresh from our ovens</span>
+          <h1>
+            Make Every Celebration <em>Sweeter</em>
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+          <p>Delicious cakes crafted with love for every special moment.</p>
+          <div className="hero-actions">
+            <Link className="btn-primary" href="/cakes">
+              Shop Now <ArrowRight />
+            </Link>
+            <Link className="btn-light" href="/cakes">
+              Explore Cakes
+            </Link>
+          </div>
+          <div className="hero-trust">
+            <span>
+              <b>4.9</b> ★ Customer rating
+            </span>
+            <span>
+              <b>30 min</b> express dispatch
+            </span>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+      </section>
+
+      <section className="section">
+        <div className="container">
+          <div className="section-heading">
+            <div>
+              <span>Celebrate every moment</span>
+              <h2>Shop by Category</h2>
+            </div>
+            <Link href="/cakes">
+              View all <ArrowRight />
+            </Link>
+          </div>
+          <div className="category-grid">
+            {categories.map((cat, i) => (
+              <Link
+                href={`/cakes?category=${encodeURIComponent(cat.name)}`}
+                className="category-card"
+                key={cat.name}
+              >
+                <div>
+                  <Image
+                    src={cat.image}
+                    alt={cat.name}
+                    fill
+                    sizes="(max-width: 640px) 50vw, 20vw"
+                  />
+                </div>
+                <h3>{cat.name}</h3>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section warm">
+        <div className="container">
+          <div className="section-heading">
+            <div>
+              <span>Customer favourites</span>
+              <h2>Best Selling Cakes</h2>
+            </div>
+            <Link href="/cakes">
+              View all <ArrowRight />
+            </Link>
+          </div>
+          <div className="product-grid">
+            {products.slice(0, 8).map((product) => (
+              <ProductCard product={product} key={product.id} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="container">
+          <div className="offer-grid">
+            {offers.map((offer, i) => (
+              <Link
+                href="/offers"
+                className={`offer-card offer-${i}`}
+                key={offer.title}
+              >
+                <Image
+                  src={offer.image}
+                  alt={offer.title}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                />
+                <div className="offer-overlay" />
+                <div>
+                  <span>Exclusive offer</span>
+                  <h3>{offer.title}</h3>
+                  <p>{offer.subtitle}</p>
+                  <b>
+                    Shop now <ArrowRight />
+                  </b>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section trust-section">
+        <div className="container">
+          <div className="section-heading centered">
+            <div>
+              <span>Why choose us</span>
+              <h2>Made for moments that matter</h2>
+            </div>
+          </div>
+          <div className="trust-grid">
+            <div>
+              <Leaf />
+              <h3>Freshly Baked</h3>
+              <p>Baked fresh every day with care.</p>
+            </div>
+            <div>
+              <Sparkles />
+              <h3>Premium Ingredients</h3>
+              <p>Only the finest ingredients make the cut.</p>
+            </div>
+            <div>
+              <Gift />
+              <h3>Beautiful Designs</h3>
+              <p>Thoughtfully finished for every occasion.</p>
+            </div>
+            <div>
+              <ShieldCheck />
+              <h3>Secure Ordering</h3>
+              <p>A simple and safe shopping experience.</p>
+            </div>
+            <div>
+              <Clock />
+              <h3>Perfect Timing</h3>
+              <p>Flexible time slots for your celebration.</p>
+            </div>
+            <div>
+              <Truck />
+              <h3>Fast Delivery</h3>
+              <p>Reliable delivery across the city.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="section warm">
+        <div className="container">
+          <div className="section-heading">
+            <div>
+              <span>Sweet words</span>
+              <h2>Love from our customers</h2>
+            </div>
+          </div>
+          <div className="reviews">
+            <article>
+              <div>★★★★★</div>
+              <p>
+                “The cake looked exactly as pictured and tasted incredibly fresh.
+                It made our anniversary evening special.”
+              </p>
+              <b>Riya Sharma</b>
+              <small>Verified buyer • Delhi</small>
+            </article>
+            <article>
+              <div>★★★★★</div>
+              <p>
+                “Delivered right on time with beautiful packaging. The chocolate
+                truffle was a huge hit with everyone!”
+              </p>
+              <b>Aditya Verma</b>
+              <small>Verified buyer • Delhi</small>
+            </article>
+            <article>
+              <div>★★★★★</div>
+              <p>
+                “Their custom photo cake was perfect. Easy ordering and excellent
+                service from start to finish.”
+              </p>
+              <b>Neha Gupta</b>
+              <small>Verified buyer • Delhi</small>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section className="section gallery-section">
+        <div className="container">
+          <div className="section-heading centered">
+            <div>
+              <span>@cakepalaceindia</span>
+              <h2>Made to be shared</h2>
+            </div>
+          </div>
+          <div className="instagram-grid">
+            {products.slice(8, 14).map((p) => (
+              <Link href={`/cakes/product/${p.id}`} key={p.id}>
+                <Image
+                  src={p.image}
+                  alt={p.name}
+                  fill
+                  sizes="(max-width: 640px) 33vw, 16vw"
+                />
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="newsletter">
+        <div className="container">
+          <div>
+            <span>Join the Cake Club</span>
+            <h2>Sweet news in your inbox</h2>
+            <p>Get exclusive offers and celebration inspiration.</p>
+          </div>
+          <form onSubmit={handleNewsletterSubmit}>
+            <input
+              type="email"
+              required
+              placeholder="Enter your email address"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            <button>Subscribe</button>
+          </form>
         </div>
-      </main>
-    </div>
+      </section>
+    </>
   );
 }
